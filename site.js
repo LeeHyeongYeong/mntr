@@ -55,6 +55,20 @@ by('idea').oninput=()=>by('idea').setCustomValidity(val('idea')?'':'제안 내�
 form.addEventListener('submit',e=>{e.preventDefault();const [title,...lines]=draft().split('\n');const url='mailto:ddd2448@gmail.com?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(lines.join('\r\n'));if(url.length>1900){status.textContent='긴 제안은 메일 앱에서 잘릴 수 있습니다. 제안 내용을 복사해 직접 보내주세요.';return}status.textContent='메일 앱에서 보내기를 눌러 주세요. 앱이 열리지 않으면 제안 내용을 복사해 주세요.';location.href=url});
 by('copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(draft());status.textContent='복사했습니다. 이메일에 붙여넣고 보내주세요.'}catch{status.textContent='아래 내용을 선택해 복사해 주세요.';const box=document.createElement('textarea');box.readOnly=true;box.value=draft();status.append(box);box.select()}}})();
 
+/* Contact inquiry preset from Entertainment / AI Ad CTAs — 2026-12-28 */
+(function () {
+  var sel = document.getElementById('kind');
+  if (!sel) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-contact-kind]'), function (link) {
+    link.addEventListener('click', function () {
+      var v = link.getAttribute('data-contact-kind');
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].textContent === v) { sel.selectedIndex = i; break; }
+      }
+    });
+  });
+})();
+
 /* SayTone app screen carousel — 2026-12-28 */
 (function () {
   var roots = Array.prototype.slice.call(document.querySelectorAll('[data-tone-carousel]'));
