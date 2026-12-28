@@ -48,9 +48,37 @@
           <span class="app-kicker">ENGLISH SPEAKING</span>
           <span class="pill">출시 준비 중</span>
         </div>
-        <div class="app-visual" aria-hidden="true">
-          <div class="orb orb-tone">Aa</div>
-          <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="tone-show" data-tone-carousel aria-roledescription="carousel" aria-label="SayTone 앱 화면 미리보기">
+          <div class="tone-stage" tabindex="0" role="group" aria-label="SayTone 앱 화면. 좌우 방향키로 넘길 수 있습니다.">
+            <figure class="tone-slide is-active" data-tone-slide data-tone-label="오늘의 학습">
+              <img src="assets/saytone/01-home.webp" alt="SayTone 오늘의 학습 화면. 오늘은 10분만 말해 볼까요? 주간 목표와 오늘의 순서를 보여 줍니다." width="540" height="960" decoding="async">
+            </figure>
+            <figure class="tone-slide" data-tone-slide data-tone-label="말하기 피드백" aria-hidden="true">
+              <img src="assets/saytone/02-speaking-feedback.webp" alt="SayTone 말하기 피드백 화면. 문장을 따라 말하고 정확도와 유창성, 단어별 발음 피드백을 확인합니다." width="540" height="960" decoding="async" loading="lazy">
+            </figure>
+            <figure class="tone-slide" data-tone-slide data-tone-label="카페 롤플레이" aria-hidden="true">
+              <img src="assets/saytone/03-roleplay.webp" alt="SayTone 카페 롤플레이 화면. 바리스타 Sam과 아이스 라떼를 주문하며 대화를 연습합니다." width="540" height="960" decoding="async" loading="lazy">
+            </figure>
+            <figure class="tone-slide" data-tone-slide data-tone-label="코스" aria-hidden="true">
+              <img src="assets/saytone/04-course.webp" alt="SayTone 코스 화면. 처음 만난 사람과 인사, 카페에서 주문하기, 공항 입국 심사 등 상황별 코스를 보여 줍니다." width="540" height="960" decoding="async" loading="lazy">
+            </figure>
+            <figure class="tone-slide" data-tone-slide data-tone-label="발음 연습실" aria-hidden="true">
+              <img src="assets/saytone/05-pronunciation.webp" alt="SayTone 발음 연습실 화면. R vs L, F vs P, V vs B처럼 헷갈리기 쉬운 발음 쌍을 연습합니다." width="540" height="960" decoding="async" loading="lazy">
+            </figure>
+            <button class="tone-nav tone-prev" type="button" aria-label="이전 화면"><span aria-hidden="true">‹</span></button>
+            <button class="tone-nav tone-next" type="button" aria-label="다음 화면"><span aria-hidden="true">›</span></button>
+          </div>
+          <div class="tone-bar">
+            <p class="tone-cap" aria-live="polite" aria-atomic="true"><span class="tone-num">01 / 05</span><span class="tone-label">오늘의 학습</span></p>
+            <div class="tone-dots" role="group" aria-label="화면 선택">
+              <button class="tone-dot is-active" type="button" aria-label="1번 화면: 오늘의 학습" aria-current="true"></button>
+              <button class="tone-dot" type="button" aria-label="2번 화면: 말하기 피드백"></button>
+              <button class="tone-dot" type="button" aria-label="3번 화면: 카페 롤플레이"></button>
+              <button class="tone-dot" type="button" aria-label="4번 화면: 코스"></button>
+              <button class="tone-dot" type="button" aria-label="5번 화면: 발음 연습실"></button>
+            </div>
+            <button class="tone-pause" type="button" aria-label="자동 넘김 일시정지" aria-pressed="false"><span class="tone-pause-icon" aria-hidden="true"></span></button>
+          </div>
         </div>
         <h3>SayTone</h3>
         <p>한국인 학습자를 위한 영어 말하기 연습. 발음(R/L, F/P, TH) 팁, 콩글리시 교정, 말로 하는 복습까지.</p>
