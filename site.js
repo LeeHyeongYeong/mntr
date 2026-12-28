@@ -197,40 +197,177 @@ by('copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigato
   if (!root) return;
   var video = root.querySelector('[data-hero-video]');
   var toggle = root.querySelector('[data-hero-toggle]');
+  var link = root.querySelector('.hero-game-link');
   if (!video) return;
   var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var userPaused = false, inView = true, pageVisible = !document.hidden;
+
+  // Playlist order: Grand Prix → Drift Racer → Shootout → Chukka → back to Grand Prix.
+  var tracks = [
+    { name: 'Grand Prix', category: 'EQUESTRIAN', url: 'https://ddd2448.itch.io/ukinora-grand-prix', src: 'assets/hero-game.mp4', label: 'Ukinora Grand Prix 승마 장애물 점프 영상' },
+    { name: 'Drift Racer', category: 'RACING', url: 'https://ddd2448.itch.io/ukinora-drift-racer', src: 'assets/hero-racer.mp4', label: 'Ukinora Drift Racer 자동차 레이싱 영상' },
+    { name: 'Shootout', category: 'FOOTBALL', url: 'https://ddd2448.itch.io/ukinora-shootout', src: 'assets/hero-shootout.mp4', label: 'Ukinora Shootout 승부차기 영상' },
+    { name: 'Chukka', category: 'POLO', url: 'https://ddd2448.itch.io/ukinora-chukka', src: 'assets/hero-chukka.mp4', label: 'Ukinora Chukka 폴로 영상' }
+  ];
+  var index = 0, failures = 0;
+  var failed = false, stopped = false, loading = false;
+  var poster = video.getAttribute('poster');
+  var prefetched = null, prefetchedSrc = '';
+  var source = video.querySelector('source');
+  if (!source) {
+    source = document.createElement('source');
+    source.type = 'video/mp4';
+    video.appendChild(source);
+  }
 
   function isReduced() { return !!(reduceQuery && reduceQuery.matches); }
   function setPaused(paused) {
     root.classList.toggle('is-paused', paused);
     if (toggle) toggle.setAttribute('aria-label', paused ? '영상 재생' : '영상 일시정지');
   }
-  function canAutoPlay() { return !isReduced() && !userPaused && inView && pageVisible; }
+  var manualStart = false;
+  function canAutoPlay() { return !stopped && (!isReduced() || manualStart) && !userPaused && inView && pageVisible; }
+
+  function syncMeta() {
+    var track = tracks[index];
+    video.setAttribute('aria-label', track.label);
+    if (track.src === tracks[0].src) { if (poster) video.setAttribute('poster', poster); }
+    else video.removeAttribute('poster');
+    if (!link) return;
+    link.setAttribute('href', track.url);
+    var small = link.querySelector('small');
+    if (small) small.textContent = 'UKINORA \u00a0/ \u00a0' + track.category;
+    var titleWrap = link.querySelector('span');
+    if (titleWrap) {
+      var textNode = null;
+      for (var n = titleWrap.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && n.nodeValue.replace(/\s/g, '')) { textNode = n; break; }
+      }
+      if (textNode) textNode.nodeValue = track.name;
+      else titleWrap.appendChild(document.createTextNode(track.name));
+    }
+  }
+
+  // Load the next clip only once the current one is actually playing.
+  function prefetchNext() {
+    if (stopped || tracks.length < 2) return;
+    var next = tracks[(index + 1) % tracks.length];
+    if (prefetched && prefetchedSrc === next.src) return;
+    if (prefetched) {
+      prefetched.removeAttribute('src');
+      try { prefetched.load(); } catch (err) {}
+    }
+    var el = document.createElement('video');
+    el.muted = true;
+    el.playsInline = true;
+    el.preload = 'auto';
+    el.setAttribute('aria-hidden', 'true');
+    el.addEventListener('error', function () {});
+    el.src = next.src;
+    prefetched = el;
+    prefetchedSrc = next.src;
+  }
+
+  function giveUp() {
+    stopped = true;
+    loading = false;
+    manualStart = false; video.autoplay = false;
+    video.removeAttribute('autoplay');
+    setPaused(true);
+  }
+
+  function loadTrack(nextIndex, reload) {
+    index = (nextIndex % tracks.length + tracks.length) % tracks.length;
+    failed = false;
+    loading = true;
+    syncMeta();
+    if (reload || source.getAttribute('src') !== tracks[index].src) {
+      source.src = tracks[index].src;
+      video.load();
+    }
+    syncPlayback();
+  }
+
+  function skipFailed() {
+    if (stopped) return;
+    failures++;
+    if (failures >= tracks.length) { giveUp(); return; }
+    loadTrack(index + 1);
+  }
+
+  function onTrackError() {
+    if (failed || stopped) return;
+    failed = true;
+    loading = false;
+    setPaused(true);
+    syncPlayback();
+  }
+
   function playVideo() {
-    if (!video.paused) return;
+    if (!video.paused) { prefetchNext(); return; }
     var promise = video.play();
-    if (promise && typeof promise.catch === 'function') promise.catch(function () { setPaused(true); });
+    if (promise && typeof promise.then === 'function') {
+      promise.then(function () { prefetchNext(); }, function (err) {
+        if (failed || stopped) return;
+        var name = err && err.name;
+        if (name === 'NotSupportedError') { onTrackError(); return; }
+        if (name === 'AbortError') return;
+        loading = false;
+        setPaused(true);
+      });
+    }
   }
   function pauseVideo() {
     if (!video.paused) video.pause();
     setPaused(true);
   }
   function syncPlayback() {
+    if (stopped) { pauseVideo(); return; }
+    if (failed) {
+      if (canAutoPlay()) skipFailed();
+      else pauseVideo();
+      return;
+    }
     if (canAutoPlay()) playVideo();
     else pauseVideo();
   }
 
   video.muted = true;
-  video.addEventListener('play', function () { setPaused(false); });
-  video.addEventListener('playing', function () { setPaused(false); });
-  video.addEventListener('pause', function () { setPaused(true); });
-  video.addEventListener('ended', function () { setPaused(true); });
+  video.loop = false;
+  video.removeAttribute('loop');
+
+  video.addEventListener('play', function () { if (!failed && !stopped) setPaused(false); });
+  video.addEventListener('playing', function () {
+    if (failed || stopped) return;
+    loading = false;
+    failures = 0;
+    setPaused(false);
+    prefetchNext();
+  });
+  video.addEventListener('pause', function () {
+    if (loading && !userPaused && canAutoPlay()) return;
+    setPaused(true);
+  });
+  video.addEventListener('ended', function () {
+    if (failed || stopped || video.loop) return;
+    failures = 0;
+    loadTrack(index + 1);
+  });
+  video.addEventListener('error', onTrackError);
+  source.addEventListener('error', onTrackError);
 
   if (toggle) toggle.addEventListener('click', function () {
+    manualStart = stopped || video.paused;
+    if (stopped) {
+      stopped = false;
+      failures = 0;
+      userPaused = false;
+      loadTrack(index, true);
+      return;
+    }
     if (video.paused) {
       userPaused = false;
-      playVideo();
+      syncPlayback();
     } else {
       userPaused = true;
       pauseVideo();
@@ -246,7 +383,7 @@ by('copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigato
 
   function onMotionChange() {
     if (isReduced()) {
-      video.autoplay = false;
+      manualStart = false; video.autoplay = false;
       video.removeAttribute('autoplay');
       pauseVideo();
     } else {
@@ -258,6 +395,7 @@ by('copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigato
     else if (reduceQuery.addListener) reduceQuery.addListener(onMotionChange);
   }
 
+  syncMeta();
   if (isReduced()) onMotionChange();
   else syncPlayback();
 })();
