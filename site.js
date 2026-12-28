@@ -190,3 +190,74 @@ by('copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigato
     schedule();
   });
 })();
+
+/* Hero game video — 2026-12-28 */
+(function () {
+  var root = document.querySelector('[data-hero-game]');
+  if (!root) return;
+  var video = root.querySelector('[data-hero-video]');
+  var toggle = root.querySelector('[data-hero-toggle]');
+  if (!video) return;
+  var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var userPaused = false, inView = true, pageVisible = !document.hidden;
+
+  function isReduced() { return !!(reduceQuery && reduceQuery.matches); }
+  function setPaused(paused) {
+    root.classList.toggle('is-paused', paused);
+    if (toggle) toggle.setAttribute('aria-label', paused ? '영상 재생' : '영상 일시정지');
+  }
+  function canAutoPlay() { return !isReduced() && !userPaused && inView && pageVisible; }
+  function playVideo() {
+    if (!video.paused) return;
+    var promise = video.play();
+    if (promise && typeof promise.catch === 'function') promise.catch(function () { setPaused(true); });
+  }
+  function pauseVideo() {
+    if (!video.paused) video.pause();
+    setPaused(true);
+  }
+  function syncPlayback() {
+    if (canAutoPlay()) playVideo();
+    else pauseVideo();
+  }
+
+  video.muted = true;
+  video.addEventListener('play', function () { setPaused(false); });
+  video.addEventListener('playing', function () { setPaused(false); });
+  video.addEventListener('pause', function () { setPaused(true); });
+  video.addEventListener('ended', function () { setPaused(true); });
+
+  if (toggle) toggle.addEventListener('click', function () {
+    if (video.paused) {
+      userPaused = false;
+      playVideo();
+    } else {
+      userPaused = true;
+      pauseVideo();
+    }
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { inView = entry.isIntersecting; syncPlayback(); });
+    }, { threshold: 0.15 }).observe(root);
+  }
+  document.addEventListener('visibilitychange', function () { pageVisible = !document.hidden; syncPlayback(); });
+
+  function onMotionChange() {
+    if (isReduced()) {
+      video.autoplay = false;
+      video.removeAttribute('autoplay');
+      pauseVideo();
+    } else {
+      syncPlayback();
+    }
+  }
+  if (reduceQuery) {
+    if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', onMotionChange);
+    else if (reduceQuery.addListener) reduceQuery.addListener(onMotionChange);
+  }
+
+  if (isReduced()) onMotionChange();
+  else syncPlayback();
+})();
