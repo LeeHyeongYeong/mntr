@@ -216,12 +216,12 @@ by('copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigato
   var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var userPaused = false, inView = true, pageVisible = !document.hidden;
 
-  // Playlist order: Grand Prix → Drift Racer → Shootout → Chukka → back to Grand Prix.
+  // Playlist order: Drift Racer → Shootout → Chukka → Grand Prix → back to Drift Racer.
   var tracks = [
-    { name: 'Grand Prix', category: 'EQUESTRIAN', url: 'https://ddd2448.itch.io/ukinora-grand-prix', src: 'assets/hero-game.mp4', label: 'Ukinora Grand Prix 승마 장애물 점프 영상' },
     { name: 'Drift Racer', category: 'RACING', url: 'https://ddd2448.itch.io/ukinora-drift-racer', src: 'assets/hero-racer.mp4', label: 'Ukinora Drift Racer 자동차 레이싱 영상' },
     { name: 'Shootout', category: 'FOOTBALL', url: 'https://ddd2448.itch.io/ukinora-shootout', src: 'assets/hero-shootout.mp4', label: 'Ukinora Shootout 승부차기 영상' },
-    { name: 'Chukka', category: 'POLO', url: 'https://ddd2448.itch.io/ukinora-chukka', src: 'assets/hero-chukka.mp4', label: 'Ukinora Chukka 폴로 영상' }
+    { name: 'Chukka', category: 'POLO', url: 'https://ddd2448.itch.io/ukinora-chukka', src: 'assets/hero-chukka.mp4', label: 'Ukinora Chukka 폴로 영상' },
+    { name: 'Grand Prix', category: 'EQUESTRIAN', url: 'https://ddd2448.itch.io/ukinora-grand-prix', src: 'assets/hero-game.mp4', label: 'Ukinora Grand Prix 승마 장애물 점프 영상' }
   ];
   var index = 0, failures = 0;
   var failed = false, stopped = false, loading = false;
